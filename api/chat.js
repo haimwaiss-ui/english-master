@@ -13,7 +13,8 @@ module.exports = async function handler(req,res) {
  if(!['admin','user'].includes(body.username)) return res.status(400).json({error:'יש לבחור פרופיל תקין.'});
  const messages=Array.isArray(body.messages)?body.messages.slice(-40):[];
  if(!messages.length||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>4000)) return res.status(400).json({error:'Invalid messages'});
- const recent=Array.isArray(body.recentQuestions)?body.recentQuestions.slice(-30).filter(x=>typeof x==='string').map(x=>x.slice(0,1200)):[];\n const prompt=(PROMPTS[body.mode]||PROMPTS.conversation)+(body.mode==='amirnet'&&recent.length?'\\n\\nQUESTIONS ALREADY USED IN THIS SESSION — DO NOT REPEAT THEM OR THEIR TARGET WORDS:\\n'+recent.map((q,i)=>(i+1)+'. '+q).join('\\n'):'');
+ const recent=Array.isArray(body.recentQuestions)?body.recentQuestions.slice(-30).filter(x=>typeof x==='string').map(x=>x.slice(0,1200)):[];
+ const prompt=(PROMPTS[body.mode]||PROMPTS.conversation)+(body.mode==='amirnet'&&recent.length?'\\n\\nQUESTIONS ALREADY USED IN THIS SESSION — DO NOT REPEAT THEM OR THEIR TARGET WORDS:\\n'+recent.map((q,i)=>(i+1)+'. '+q).join('\\n'):'');
  try {
   const upstream=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},

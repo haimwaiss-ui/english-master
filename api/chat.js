@@ -9,13 +9,9 @@ module.exports = async function handler(req,res) {
  if(req.method!=='POST') return res.status(405).json({error:'Method not allowed'});
  const key=process.env.GeminiAPIKEY;
  if(!key) return res.status(503).json({error:'מפתח Gemini לא מוגדר בשרת (GeminiAPIKEY).'});
- const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
- if(!token) return res.status(401).json({error:'נדרשת התחברות מחדש.'});
- const {createClient}=require('@supabase/supabase-js');
- const sb=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_ANON_KEY,{global:{headers:{Authorization:'Bearer '+token}}});
- const {data:{user},error}=await sb.auth.getUser(token);
- if(error||!user) return res.status(401).json({error:'פג תוקף ההתחברות. התחברו מחדש.'});
- const body=req.body||{}, messages=Array.isArray(body.messages)?body.messages.slice(-12):[];
+ const body=req.body||{};
+ if(!['admin','user'].includes(body.username)) return res.status(400).json({error:'יש לבחור פרופיל תקין.'});
+ const messages=Array.isArray(body.messages)?body.messages.slice(-12):[];
  if(!messages.length||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>4000)) return res.status(400).json({error:'Invalid messages'});
  const prompt=PROMPTS[body.mode]||PROMPTS.conversation;
  try {

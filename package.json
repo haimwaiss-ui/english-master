@@ -1,0 +1,1 @@
+{"name":"english-master-amirnet","version":"1.0.0","private":true,"description":"Hebrew-first adaptive English learning app for Amirnet","dependencies":{"@supabase/supabase-js":"^2.89.0"}}

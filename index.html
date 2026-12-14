@@ -53,7 +53,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div></main></div>
 <script>
 const URL="https://wyosunogdkbaychelsnh.supabase.co",KEY="sb_publishable_Z_ua46ZOXmXht-tBGu_D-g_kbtP2Z9n",sb=window.supabase.createClient(URL,KEY);
-let user=null,words=[],progress=[],queue=[],idx=0,mode="conversation",history=[],dictation=null,quizQuestions=[];\nconst seenKey=()=>`em_seen_${user?.username||'guest'}`;\nfunction seenIds(){try{return JSON.parse(localStorage.getItem(seenKey())||'[]')}catch{return []}}\nfunction rememberWord(id){const a=seenIds().filter(x=>x!==id);a.push(id);localStorage.setItem(seenKey(),JSON.stringify(a.slice(-30)))}\nfunction shuffled(a){return [...a].sort(()=>Math.random()-.5)}const $=id=>document.getElementById(id),say=(id,t)=>$(id).textContent=t;
+let user=null,words=[],progress=[],queue=[],idx=0,mode="conversation",history=[],dictation=null,quizQuestions=[];
+const seenKey=()=>`em_seen_${user?.username||'guest'}`;\nfunction seenIds(){try{return JSON.parse(localStorage.getItem(seenKey())||'[]')}catch{return []}}\nfunction rememberWord(id){const a=seenIds().filter(x=>x!==id);a.push(id);localStorage.setItem(seenKey(),JSON.stringify(a.slice(-30)))}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}const $=id=>document.getElementById(id),say=(id,t)=>$(id).textContent=t;
 function go(p){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({home:'סקירה כללית',review:'חזרה חכמה',reading:'מעבדת קריאה',coach:'מאמן AI אישי',dictation:'הכתבה'})[p];if(p==='review')startReview()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 async function init(){}

@@ -42,7 +42,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:480px){.word{font-size:32px}.stat{padding:15px}.welcome h1{font-size:23px}}
 
 </style></head><body>
-<div id="login" class="login"><div class="login-card"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>Amirnet adaptive learning</small></div></div><h1>ברוכים הבאים.</h1><p class="muted">בחר פרופיל כדי להמשיך ללמידה.</p><div class="row" style="margin-top:18px"><button id="chooseAdmin" class="primary" style="width:100%">מנהל מערכת</button><button id="chooseUser" class="dark" style="width:100%">משתמש</button></div><p class="tiny" style="margin-top:14px">מצב אישי ללא סיסמה או אימות.</p></div></div>
+<div id="login" class="login"><div class="login-card"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>Amirnet adaptive learning</small></div></div><h1>ברוכים הבאים.</h1><p class="muted">בחר פרופיל כדי להמשיך ללמידה.</p><div class="row" style="margin-top:18px"><button id="chooseAdmin" class="primary" style="width:100%">מנהל מערכת</button><button id="chooseUser" class="dark" style="width:100%">משתמש</button></div><p class="tiny" style="margin-top:14px">מצב אישי ללא סיסמה או אימות.</p><p id="loginError" role="alert" style="color:#b42318;font-size:13px;line-height:1.5"></p></div></div>
 <div id="app" class="shell hidden"><aside class="side"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>AMIRNET • PERSONAL COACH</small></div></div><div class="nav"><button class="active" data-page="home">⌂ סקירה כללית</button><button data-page="review">◉ חזרה חכמה</button><button data-page="reading">▤ מעבדת קריאה</button><button data-page="coach">✦ מאמן AI</button><button data-page="dictation">♫ הכתבה</button></div><div class="side-note"><b>היעד: אמירנט</b><br>למידה עקבית, חזרה במרווחים והבנת מילים בתוך הקשר. ההתקדמות נשמרת בחשבון שלך.</div></aside>
 <main class="main"><header class="top"><h2 id="pageTitle">סקירה כללית</h2><div class="row" style="flex:0;gap:8px"><span id="userEmail" class="user-pill"></span><button id="logout" class="ghost">יציאה</button></div></header><div class="content">
 <section id="page-home"><div class="welcome"><div><h1>שלום, מוכנים להתקדם? 👋</h1><div class="muted">תוכנית הלמידה שלך מותאמת להתקדמות בפועל.</div></div><button class="primary" onclick="go('review')">התחלת תרגול יומי ←</button></div><div class="grid"><div class="stat"><small>מילים במאגר</small><strong id="totalWords">—</strong><span>מאגר 7,000 המילים</span></div><div class="stat"><small>לחזרה היום</small><strong id="dueWords">—</strong><span>חזרות לפי SRS</span></div><div class="stat"><small>מילים שנלמדו</small><strong id="learnedWords">—</strong><span>בחשבון האישי</span></div><div class="stat"><small>דיוק מצטבר</small><strong id="accuracy">—</strong><span>מתוך תשובות שנשמרו</span></div></div><div class="panel"><h3>המשימה הבאה שלך</h3><b>חזרה על מילים שמועדן הגיע</b><p class="muted">חיזוק הזיכרון באמצעות מרווחי חזרה משתנים.</p><div class="progress"><i id="dailyBar"></i></div><p class="tiny" id="dailyText">טוען נתוני התקדמות…</p></div><div class="panel"><h3>הוספת מילים לתוכנית האישית</h3><p class="muted">חפש מילה מתוך מאגר 7,000 המילים והוסף אותה לחזרות שלך.</p><input id="wordSearch" class="field" placeholder="חיפוש מילה באנגלית או תרגום בעברית…"><div id="wordSearchResults"></div></div><div class="panel"><h3>כלי הלמידה</h3><div class="tabs"><button onclick="go('review')">חזרה חכמה</button><button onclick="go('reading')">קריאה בהקשר</button><button onclick="go('coach')">שיחה עם AI</button><button onclick="go('dictation')">הכתבה</button></div></div></section>
@@ -52,8 +52,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="page-dictation" class="hidden"><h1>הכתבה</h1><p class="muted">הקשב למילה, כתוב אותה ובדוק את האיות.</p><div class="panel"><div id="dictationWord" class="word">לחץ על "מילה חדשה"</div><div class="row" style="margin:14px 0"><button id="playWord" class="soft">▶ השמע מילה</button><button id="newDictation" class="primary">מילה חדשה</button></div><input id="dictationAnswer" class="field" placeholder="Type the English word…"><button id="checkDictation" class="dark" style="margin-top:12px">בדיקת תשובה</button><p id="dictationFeedback"></p></div></section>
 </div></main></div>
 <script>
-const URL="https://wyosunogdkbaychelsnh.supabase.co",KEY="sb_publishable_Z_ua46ZOXmXht-tBGu_D-g_kbtP2Z9n",sb=window.supabase.createClient(URL,KEY);
+const SUPABASE_URL="https://wyosunogdkbaychelsnh.supabase.co",SUPABASE_KEY="sb_publishable_Z_ua46ZOXmXht-tBGu_D-g_kbtP2Z9n";
+let sb=null;
+function loadScript(src){return new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src=src;tag.async=true;tag.onload=resolve;tag.onerror=()=>reject(new Error('טעינת ספריית Supabase נכשלה'));document.head.appendChild(tag)})}
+async function getSupabase(){
+ if(sb)return sb;
+ if(!window.supabase?.createClient){
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}
+  catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js')}
+ }
+ if(!window.supabase?.createClient)throw new Error('לא ניתן לטעון את רכיב החיבור למסד הנתונים. בדוק חיבור לאינטרנט או חסימת CDN.');
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return sb;
+}
 let user=null,words=[],progress=[],queue=[],idx=0,mode="conversation",history=[],dictation=null,quizQuestions=[];
+window.addEventListener('error',e=>{const el=document.getElementById('loginError');if(el&&!user)el.textContent='שגיאת טעינה: '+(e.message||'תקלה לא מזוהה')});
+window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('loginError');if(el&&!user)el.textContent='שגיאת טעינה: '+(e.reason?.message||String(e.reason||'תקלה לא מזוהה'))});
 const seenKey=()=>`em_seen_${user?.username||'guest'}`;
 function seenIds(){try{return JSON.parse(localStorage.getItem(seenKey())||'[]')}catch{return []}}
 function rememberWord(id){const a=seenIds().filter(x=>x!==id);a.push(id);localStorage.setItem(seenKey(),JSON.stringify(a.slice(-30)))}
@@ -77,13 +90,19 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.p
 async function init(){}
 $('chooseAdmin').onclick=()=>selectProfile('admin');
 $('chooseUser').onclick=()=>selectProfile('user');
-function selectProfile(name){user={username:name,display_name:name==='admin'?'מנהל מערכת':'משתמש'};showApp()}
+async function selectProfile(name){
+ user={username:name,display_name:name==='admin'?'מנהל מערכת':'משתמש'};
+ $('chooseAdmin').disabled=true;$('chooseUser').disabled=true;say('loginError','מתחבר וטוען את נתוני הלמידה…');
+ try{await getSupabase();await loadData();$('login').classList.add('hidden');$('app').classList.remove('hidden');say('userEmail',user.display_name);say('loginError','')}
+ catch(e){user=null;say('loginError','לא ניתן להיכנס כרגע: '+e.message+' אפשר לנסות שוב.')}
+ finally{$('chooseAdmin').disabled=false;$('chooseUser').disabled=false}
+}
 $('logout').onclick=()=>{user=null;history=[];$('app').classList.add('hidden');$('login').classList.remove('hidden')};
-async function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');say('userEmail',user.display_name);await loadData()}
-async function loadData(){let all=[];for(let from=0;from<7000;from+=1000){const {data,error}=await sb.from('vocabulary').select('id,word,normalized_word,frequency_rank,translation_he,part_of_speech,example_en,example_he,difficulty').order('frequency_rank',{ascending:true}).range(from,from+999);if(error){alert('שגיאה בטעינת מאגר המילים: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<1000)break;}const {data:p,error:pe}=await sb.from('demo_word_progress').select('*').eq('username',user.username);if(pe){alert('שגיאה בטעינת ההתקדמות: '+pe.message);return}words=all;progress=p||[];dashboard()}
+async function showApp(){await getSupabase();await loadData();$('login').classList.add('hidden');$('app').classList.remove('hidden');say('userEmail',user.display_name)}
+async function loadData(){const client=await getSupabase();let all=[];for(let from=0;from<7000;from+=1000){const {data,error}=await client.from('vocabulary').select('id,word,normalized_word,frequency_rank,translation_he,part_of_speech,example_en,example_he,difficulty').order('frequency_rank',{ascending:true}).range(from,from+999);if(error){alert('שגיאה בטעינת מאגר המילים: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<1000)break;}const {data:p,error:pe}=await client.from('demo_word_progress').select('*').eq('username',user.username);if(pe){alert('שגיאה בטעינת ההתקדמות: '+pe.message);return}words=all;progress=p||[];dashboard()}
 function dashboard(){const due=progress.filter(x=>new Date(x.due_at)<=new Date()).length,c=progress.reduce((n,x)=>n+(x.correct_count||0),0),w=progress.reduce((n,x)=>n+(x.incorrect_count||0),0);say('totalWords',words.length.toLocaleString());say('dueWords',due);say('learnedWords',progress.length);say('accuracy',(c+w?Math.round(c/(c+w)*100):0)+'%');say('dailyText',due?due+' מילים ממתינות לחזרה. מומלץ להתחיל עכשיו.':'אין חזרות דחופות כרגע. אפשר להוסיף מילים חדשות.');$('dailyBar').style.width=Math.min(100,progress.length/70)+'%'}
 function renderWordSearch(){const q=$('wordSearch').value.trim().toLowerCase(),box=$('wordSearchResults');box.replaceChildren();if(q.length<2)return;const hits=words.filter(w=>w.word.toLowerCase().includes(q)||(w.translation_he||'').includes(q)).slice(0,12);hits.forEach(w=>{const row=document.createElement('div');row.className='row';row.style.padding='10px 0';const label=document.createElement('div');label.textContent=w.word+' — '+(w.translation_he||'תרגום חסר');const btn=document.createElement('button');btn.className='soft';btn.textContent=progress.some(p=>p.word_id===w.id)?'כבר בתוכנית':'הוסף לחזרות';btn.disabled=progress.some(p=>p.word_id===w.id);btn.onclick=()=>addWordToLearning(w);row.append(label,btn);box.appendChild(row)});if(!hits.length)box.textContent='לא נמצאו התאמות במאגר.'}
-async function addWordToLearning(w){const row={username:user.username,word_id:w.id,due_at:new Date().toISOString()};const {error}=await sb.from('demo_word_progress').upsert(row,{onConflict:'username,word_id'});if(error){alert('לא ניתן להוסיף את המילה: '+error.message);return}progress.push(row);dashboard();renderWordSearch()}
+async function addWordToLearning(w){const client=await getSupabase();const row={username:user.username,word_id:w.id,due_at:new Date().toISOString()};const {error}=await sb.from('demo_word_progress').upsert(row,{onConflict:'username,word_id'});if(error){alert('לא ניתן להוסיף את המילה: '+error.message);return}progress.push(row);dashboard();renderWordSearch()}
 
 function startReview(){
  const now=Date.now(),seen=new Set(seenIds());
@@ -100,6 +119,7 @@ function showReview(){ $('reviewTranslation').classList.add('hidden');$('reviewR
 $('showMeaning').onclick=()=>{$('reviewTranslation').classList.remove('hidden');$('reviewRatings').classList.remove('hidden');$('showMeaning').classList.add('hidden')};
 $('aiTranslate').onclick=async()=>{const word=$('reviewTranslation').dataset.word;if(!word)return;$('aiTranslate').disabled=true;$('aiTranslate').textContent='מתרגם…';try{const r=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({word})});const d=await r.json();if(!r.ok)throw Error(d.error||'שגיאת תרגום');const cache=JSON.parse(localStorage.getItem('em_translations_'+user.username)||'{}');cache[word]=d.translation;localStorage.setItem('em_translations_'+user.username,JSON.stringify(cache));say('reviewTranslation',d.translation+(d.partOfSpeech?' · '+d.partOfSpeech:''));$('reviewTranslation').classList.remove('hidden');$('reviewRatings').classList.remove('hidden');$('showMeaning').classList.add('hidden');$('aiTranslate').textContent='התרגום נשמר במכשיר'}catch(e){$('aiTranslate').disabled=false;$('aiTranslate').textContent='נסה שוב';say('reviewFeedback','לא ניתן להשלים תרגום: '+e.message)}};
 $('reviewRatings').onclick=async e=>{
+ const client=await getSupabase();
  const r=Number(e.target.dataset.rating);if(!r)return;
  const w=queue[idx],old=progress.find(x=>x.word_id===w.id),oldReps=old?.repetitions||0;
  const reps=r===1?0:oldReps+1,oldEase=old?.ease_factor||2.5,quality=({1:0,2:3,3:4,4:5})[r];

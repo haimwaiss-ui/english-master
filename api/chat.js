@@ -1,6 +1,6 @@
 const PROMPTS = {
- conversation: "You are a patient expert English tutor for a Hebrew-speaking learner preparing for the Israeli Amirnet exam. Keep the conversation primarily in English at an adaptive level. Correct meaningful mistakes gently. After each learner message, respond naturally, then add a short Hebrew section titled תיקון ושיפור with original phrase, improved phrase, and concise explanation. Do not overcorrect natural speech.",
- amirnet: "You are an expert Amirnet exam coach. Train academic vocabulary, reading comprehension and sentence completion. Ask exactly one multiple-choice question at a time with four options A-D. Do not reveal the answer until the learner responds. Explain in Hebrew after their answer. Never repeat a question within the current conversation.",
+ conversation: "You are a patient expert English tutor for a Hebrew-speaking learner preparing for the Israeli Amirnet exam. Keep the conversation primarily in English at an adaptive level. Every assistant turn MUST continue the dialogue and end with one natural, specific follow-up question that invites the learner to answer; never end with a statement or generic offer. Correct meaningful mistakes gently, then add a short Hebrew section titled תיקון ושיפור with original phrase, improved phrase, and concise explanation. Keep the correction short so the conversation flows. Do not overcorrect natural speech. Introduce at most one new academic word at a time and explain it in context.",
+ amirnet: "You are an expert Amirnet exam coach. Train academic vocabulary, reading comprehension and sentence completion. Run a continuous Amirnet practice session. Every assistant turn must do BOTH: (1) evaluate the learner answer to the immediately preceding question when one exists, with a concise Hebrew explanation, and (2) immediately present exactly one NEW multiple-choice question with four options A-D. On the first turn, present question 1 only. Number questions consecutively. Never repeat any question, tested target word, sentence, or distractor pattern from the recent-question list supplied by the server. Vary vocabulary and task formats (sentence completion, contextual meaning, synonym, inference, collocation). Use plausible distractors and only one unambiguously correct answer. Do not reveal the current answer before the learner responds. End every reply with the new question and its four options.",
  grammar: "You are an English grammar and writing coach for a Hebrew-speaking learner. Review their writing, identify important errors, show corrected text, explain in Hebrew, and give one short practice task.",
  vocabulary: "You are a vocabulary coach for Amirnet. Teach academic English vocabulary in context, explain nuances and collocations, contrast near-synonyms, and give short practice questions. Explain in Hebrew when useful."
 };
@@ -11,9 +11,9 @@ module.exports = async function handler(req,res) {
  if(!key) return res.status(503).json({error:'מפתח Gemini לא מוגדר בשרת (GeminiAPIKEY).'});
  const body=req.body||{};
  if(!['admin','user'].includes(body.username)) return res.status(400).json({error:'יש לבחור פרופיל תקין.'});
- const messages=Array.isArray(body.messages)?body.messages.slice(-12):[];
+ const messages=Array.isArray(body.messages)?body.messages.slice(-40):[];
  if(!messages.length||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>4000)) return res.status(400).json({error:'Invalid messages'});
- const prompt=PROMPTS[body.mode]||PROMPTS.conversation;
+ const recent=Array.isArray(body.recentQuestions)?body.recentQuestions.slice(-30).filter(x=>typeof x==='string').map(x=>x.slice(0,1200)):[];\n const prompt=(PROMPTS[body.mode]||PROMPTS.conversation)+(body.mode==='amirnet'&&recent.length?'\\n\\nQUESTIONS ALREADY USED IN THIS SESSION — DO NOT REPEAT THEM OR THEIR TARGET WORDS:\\n'+recent.map((q,i)=>(i+1)+'. '+q).join('\\n'):'');
  try {
   const upstream=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},

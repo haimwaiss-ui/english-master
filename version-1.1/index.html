@@ -145,7 +145,7 @@ async function getSupabase(){
 let user=null,words=[],progress=[],queue=[],idx=0,mode="conversation",history=[],dictation=null,quizQuestions=[];
 window.addEventListener('error',e=>{const el=document.getElementById('loginError');if(el&&!user)el.textContent='שגיאת טעינה: '+(e.message||'תקלה לא מזוהה')});
 window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('loginError');if(el&&!user)el.textContent='שגיאת טעינה: '+(e.reason?.message||String(e.reason||'תקלה לא מזוהה'))});
-const seenKey=()=>`em_seen_${user?.username||'guest'}`;
+const seenKey=()=>`em_seen_${user?.id||'guest'}`;
 function seenIds(){try{return JSON.parse(localStorage.getItem(seenKey())||'[]')}catch{return []}}
 function rememberWord(id){const a=seenIds().filter(x=>x!==id);a.push(id);localStorage.setItem(seenKey(),JSON.stringify(a.slice(-30)))}
 function dictationSeen(){try{return JSON.parse(localStorage.getItem('em_dictation_seen_'+user.id)||'[]')}catch{return []}}

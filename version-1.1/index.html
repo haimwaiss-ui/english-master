@@ -120,7 +120,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div><div id="resultTopics"></div>
  <button class="primary" style="margin-top:14px" onclick="go('assessment')">חזרה למסך המבחנים</button>
 </div>
-<div class="panel"><div class="section-head"><h3>מפת חולשות לפי נושא</h3><button class="ghost" id="refreshAnalytics">רענן</button></div><div id="topicAnalytics"><p class="muted">עדיין אין נתוני מבחנים.</p></div></div>
+<div class="panel"><div class="section-head"><h3>מפת חולשות לפי נושא</h3><button class="ghost" id="refreshAnalytics">רענן</button></div><div id="topicAnalytics"><p class="muted">עדיין אין נתוני מבחנים.</p></div><h4>התקדמות בין סימולציות מול יעד 134</h4><div id="scoreHistory"><p class="muted">עדיין אין סימולציות שהושלמו.</p></div></div>
 <div class="panel" id="adminQuestionPanel">
  <h3>ניהול מאגר שאלות – מנהל מערכת</h3>
  <p class="muted">שאלות AI נשמרות כטיוטות בלבד. יש לבדוק את הניסוח, הקטע, ארבע האפשרויות והתשובה לפני אישורן.</p>
@@ -346,8 +346,11 @@ async function loadAssessmentAnalytics(){
  const rows=data||[],by={};rows.forEach(x=>{const z=by[x.question_type]||(by[x.question_type]={n:0,c:0});z.n++;if(x.is_correct)z.c++});
  $('topicAnalytics').innerHTML=Object.entries(topicNames).map(([k,label])=>{const z=by[k]||{n:0,c:0},p=z.n?Math.round(z.c/z.n*100):0;return '<div class="topic-row"><span>'+label+'</span><div class="topic-track"><i style="width:'+p+'%"></i></div><b>'+(z.n?p+'%':'—')+'</b></div><div class="tiny">'+z.n+' תשובות · '+z.c+' נכונות</div>'}).join('');
  say('aTotal',rows.length);say('aAccuracy',rows.length?Math.round(rows.filter(x=>x.is_correct).length/rows.length*100)+'%':'—');
- const {data:sessions}=await client.from('user_exam_sessions').select('estimated_score,completed_at').eq('user_id',user.id).eq('status','completed').order('completed_at',{ascending:false}).limit(1);
+ const {data:sessions}=await client.from('user_exam_sessions').select('estimated_score,completed_at,exam_type').eq('user_id',user.id).eq('status','completed').order('completed_at',{ascending:false}).limit(10);
  say('aScore',sessions?.[0]?.estimated_score??'—');
+ const historyBox=$('scoreHistory');
+ if(!sessions?.length)historyBox.innerHTML='<p class="muted">עדיין אין סימולציות שהושלמו.</p>';
+ else historyBox.innerHTML=sessions.slice().reverse().map((s,i)=>{const val=s.estimated_score||50;const width=Math.max(0,Math.min(100,(val-50)));return '<div class="topic-row"><span>'+(i+1)+'. '+(s.exam_type==='diagnostic'?'אבחון':s.exam_type==='full_mock'?'סימולציה':'תרגול')+'</span><div class="topic-track"><i style="width:'+width+'%"></i></div><b>'+val+'</b></div>'}).join('')+'<div class="tiny">הציון הוא הערכה פנימית בלבד בסולם 50–150, ואינו ציון אמירנט רשמי.</div>';
 }
 async function loadDrafts(){
  const box=$('draftList');if(user.role!=='admin'){$('adminQuestionPanel').classList.add('hidden');return}

@@ -11,7 +11,7 @@ module.exports = async function handler(req,res) {
  if(!key) return res.status(503).json({error:'מפתח Gemini לא מוגדר בשרת (GeminiAPIKEY).'});
  const body=req.body||{};
  const supabaseUrl=process.env.SUPABASE_URL,anonKey=process.env.SUPABASE_ANON_KEY;
- const token=(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+ const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
  if(!supabaseUrl||!anonKey||!token)return res.status(401).json({error:'נדרשת התחברות לחשבון.'});
  const authResponse=await fetch(supabaseUrl+'/auth/v1/user',{headers:{apikey:anonKey,Authorization:'Bearer '+token}});
  if(!authResponse.ok)return res.status(401).json({error:'פג תוקף ההתחברות. יש להתחבר מחדש.'});

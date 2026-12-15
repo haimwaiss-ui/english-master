@@ -5,7 +5,7 @@ function validQuestion(q) {
   if (!q.options || typeof q.options !== 'object' || Array.isArray(q.options)) return false;
   const keys = ['A','B','C','D'];
   if (!keys.every(k => typeof q.options[k] === 'string' && q.options[k].trim().length > 0 && q.options[k].length <= 300)) return false;
-  const normalized = keys.map(k => q.options[k].trim().toLowerCase().replace(/\\s+/g,' '));
+  const normalized = keys.map(k => q.options[k].trim().toLowerCase().replace(/\s+/g,' '));
   if (new Set(normalized).size !== 4 || !keys.includes(q.correct_option)) return false;
   if (typeof q.explanation !== 'string' || q.explanation.trim().length < 8) return false;
   if (q.question_type === 'reading' && (typeof q.passage_text !== 'string' || q.passage_text.trim().length < 100)) return false;
@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({error:'Method not allowed'});
   const supabaseUrl=process.env.SUPABASE_URL,anonKey=process.env.SUPABASE_ANON_KEY;
-  const token=(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+  const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
   if(!supabaseUrl||!anonKey||!token)return res.status(401).json({error:'נדרשת התחברות לחשבון מנהל.'});
   const authResponse=await fetch(supabaseUrl+'/auth/v1/user',{headers:{apikey:anonKey,Authorization:'Bearer '+token}});
   if(!authResponse.ok)return res.status(401).json({error:'פג תוקף ההתחברות.'});
@@ -53,7 +53,7 @@ module.exports = async function handler(req, res) {
     if (!raw) return res.status(502).json({error:'לא התקבלה תשובה מהמודל.'});
     let parsed;
     try { parsed = JSON.parse(raw); } catch {
-      const match = raw.match(/\\{[\\s\\S]*\\}/);
+      const match = raw.match(/\{[\s\S]*\}/);
       if (!match) throw new Error('Invalid JSON');
       parsed = JSON.parse(match[0]);
     }

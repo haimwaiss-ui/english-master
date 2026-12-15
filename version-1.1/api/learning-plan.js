@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
       reason: String(t.reason || '').slice(0, 240),
       activity: ['vocabulary','sentence_completion','grammar','reading','review'].includes(t.activity) ? t.activity : 'review'
     }));
-    const row = { user_id: user.id, target_score: target, target_date: date, daily_minutes: minutes, plan, diagnostic: safe, generated_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    const row = { user_id: user.id, target_score: target, target_date: date, daily_minutes: minutes, plan, diagnostic: safe, daily_checkins: body.daily_checkins && typeof body.daily_checkins === 'object' ? body.daily_checkins : {}, generated_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     const saved = await fetch(supabaseUrl + '/rest/v1/user_learning_plans?on_conflict=user_id', {
       method: 'POST', headers: { apikey: anonKey, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row)
     });

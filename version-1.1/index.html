@@ -64,15 +64,71 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 @media(max-width:380px){.nav button{font-size:9px}.content{padding-inline:9px}.stat{padding:11px 9px}.stat strong{font-size:21px}.welcome h1{font-size:20px}.user-pill{max-width:90px}}
 @media(min-width:701px) and (max-width:1024px){.shell{grid-template-columns:190px minmax(0,1fr)}.side{padding:18px 11px}.content{padding:22px 18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 20px}}
+</style><style>
+.exam-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.exam-option{background:#f2f5f8;border:1px solid #dfe5ec;text-align:right;min-height:54px;white-space:normal}
+.exam-option.selected{background:#e0f2ef;border:2px solid #087f78}
+.exam-option:disabled{opacity:1;cursor:default}
+.exam-passage{white-space:pre-wrap;line-height:1.8;background:#f7f9fb;border:1px solid #e5e8ee;border-radius:14px;padding:16px;margin:14px 0}
+.topic-row{display:grid;grid-template-columns:130px 1fr 55px;gap:10px;align-items:center;margin:12px 0}
+.topic-track{height:10px;border-radius:20px;background:#edf0f4;overflow:hidden}.topic-track i{display:block;height:100%;background:#0b8b81}
+.draft-card{border:1px solid #e5e8ee;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.draft-card p{line-height:1.6}.draft-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.exam-options{grid-template-columns:1fr}.topic-row{grid-template-columns:95px 1fr 45px;gap:6px}.exam-passage{font-size:14px;padding:12px}}
 </style></head><body>
 <div id="login" class="login"><div class="login-card"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>Amirnet adaptive learning</small></div></div><h1>ברוכים הבאים.</h1><p class="muted">בחר פרופיל כדי להמשיך ללמידה.</p><div class="row" style="margin-top:18px"><button id="chooseAdmin" class="primary" style="width:100%">מנהל מערכת</button><button id="chooseUser" class="dark" style="width:100%">משתמש</button></div><p class="tiny" style="margin-top:14px">מצב אישי ללא סיסמה או אימות.</p><p id="loginError" role="alert" style="color:#b42318;font-size:13px;line-height:1.5"></p></div></div>
-<div id="app" class="shell hidden"><aside class="side"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>AMIRNET • PERSONAL COACH</small></div></div><div class="nav"><button class="active" data-page="home">⌂ סקירה כללית</button><button data-page="review">◉ חזרה חכמה</button><button data-page="reading">▤ מעבדת קריאה</button><button data-page="coach">✦ מאמן AI</button><button data-page="dictation">♫ הכתבה</button></div><div class="side-note"><b>היעד: אמירנט</b><br>למידה עקבית, חזרה במרווחים והבנת מילים בתוך הקשר. ההתקדמות נשמרת בחשבון שלך.</div></aside>
+<div id="app" class="shell hidden"><aside class="side"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>AMIRNET • PERSONAL COACH</small></div></div><div class="nav"><button class="active" data-page="home">⌂ סקירה כללית</button><button data-page="review">◉ חזרה חכמה</button><button data-page="reading">▤ מעבדת קריאה</button><button data-page="coach">✦ מאמן AI</button><button data-page="dictation">♫ הכתבה</button><button data-page="assessment">▣ מבחנים</button></div><div class="side-note"><b>היעד: אמירנט</b><br>למידה עקבית, חזרה במרווחים והבנת מילים בתוך הקשר. ההתקדמות נשמרת בחשבון שלך.</div></aside>
 <main class="main"><header class="top"><h2 id="pageTitle">סקירה כללית</h2><div class="row" style="flex:0;gap:8px"><span id="userEmail" class="user-pill"></span><button id="logout" class="ghost">יציאה</button></div></header><div class="content">
 <section id="page-home"><div class="welcome"><div><h1>שלום, מוכנים להתקדם? 👋</h1><div class="muted">תוכנית הלמידה שלך מותאמת להתקדמות בפועל.</div></div><button class="primary" onclick="go('review')">התחלת תרגול יומי ←</button></div><div class="grid"><div class="stat"><small>מילים במאגר</small><strong id="totalWords">—</strong><span>מאגר 7,000 המילים</span></div><div class="stat"><small>לחזרה היום</small><strong id="dueWords">—</strong><span>חזרות לפי SRS</span></div><div class="stat"><small>מילים שנלמדו</small><strong id="learnedWords">—</strong><span>בחשבון האישי</span></div><div class="stat"><small>דיוק מצטבר</small><strong id="accuracy">—</strong><span>מתוך תשובות שנשמרו</span></div></div><div class="panel"><h3>המשימה הבאה שלך</h3><b>חזרה על מילים שמועדן הגיע</b><p class="muted">חיזוק הזיכרון באמצעות מרווחי חזרה משתנים.</p><div class="progress"><i id="dailyBar"></i></div><p class="tiny" id="dailyText">טוען נתוני התקדמות…</p></div><div class="panel"><h3>הוספת מילים לתוכנית האישית</h3><p class="muted">חפש מילה מתוך מאגר 7,000 המילים והוסף אותה לחזרות שלך.</p><input id="wordSearch" class="field" placeholder="חיפוש מילה באנגלית או תרגום בעברית…"><div id="wordSearchResults"></div></div><div class="panel"><h3>כלי הלמידה</h3><div class="tabs"><button onclick="go('review')">חזרה חכמה</button><button onclick="go('reading')">קריאה בהקשר</button><button onclick="go('coach')">שיחה עם AI</button><button onclick="go('dictation')">הכתבה</button></div></div></section>
 <section id="page-review" class="hidden"><div class="section-head"><div><h1>חזרה חכמה</h1><p class="muted">דרג כמה היה לך קל לזכור.</p></div><span id="reviewCount" class="user-pill"></span></div><div class="panel"><div class="tiny" id="reviewMeta"></div><div class="word" id="reviewWord">טוען…</div><div id="reviewTranslation" class="muted hidden"></div><div class="row" style="margin-top:18px"><button id="showMeaning" class="soft">הצג תרגום</button><button id="aiTranslate" class="ghost">השלם תרגום בעזרת AI</button></div><div id="reviewRatings" class="tabs hidden" style="margin-top:18px"><button data-rating="1">שוב</button><button data-rating="2">קשה</button><button data-rating="3">טוב</button><button data-rating="4">קל</button></div></div><p class="tiny" id="reviewFeedback"></p></section>
 <section id="page-reading" class="hidden"><h1>מעבדת קריאה</h1><p class="muted">הדבק טקסט באנגלית ונתח את אוצר המילים שלך בהקשר.</p><div class="panel"><textarea id="readingText" class="field" placeholder="Paste an English article or paragraph here…"></textarea><button id="analyzeText" class="primary" style="margin-top:12px">נתח טקסט</button></div><div id="readingResults" class="panel hidden"></div></section>
 <section id="page-coach" class="hidden"><h1>מאמן AI אישי</h1><p class="muted">שיחה באנגלית, תיקון טעויות, הסברים בעברית והעלאת רמת הקושי.</p><div class="panel"><div class="tabs" id="coachModes"><button class="active" data-mode="conversation">שיחה חופשית</button><button data-mode="amirnet">סימולציית אמירנט</button><button data-mode="grammar">דקדוק וכתיבה</button><button data-mode="vocabulary">אוצר מילים</button></div><div id="chat" class="chat" style="margin-top:14px"><div class="bubble ai">Hello! I'm your personal English coach. Tell me what you'd like to practice today. I can correct your English and explain the corrections in Hebrew.</div></div><div class="row" style="margin-top:12px"><input id="chatInput" class="field" placeholder="Write in English…"><button id="sendChat" class="primary" style="flex:0 0 auto">שליחה</button></div><div class="tiny" style="margin-top:8px">המפתח נשאר בשרת ואינו נשלח לדפדפן.</div></div></section>
 <section id="page-dictation" class="hidden"><h1>הכתבה</h1><p class="muted">הקשב למילה, כתוב אותה ובדוק את האיות.</p><div class="panel"><div id="dictationWord" class="word">לחץ על "מילה חדשה"</div><div class="row" style="margin:14px 0"><button id="playWord" class="soft">▶ השמע מילה</button><button id="newDictation" class="primary">מילה חדשה</button></div><input id="dictationAnswer" class="field" placeholder="Type the English word…"><button id="checkDictation" class="dark" style="margin-top:12px">בדיקת תשובה</button><p id="dictationFeedback"></p></div></section>
+<section id="page-assessment" class="hidden">
+<h1>אבחון, תרגול וסימולציות</h1>
+<p class="muted">שאלות מאומתות ממאגר המערכת. התשובות נשמרות לפי נושא ומסייעות להתאים את התרגול.</p>
+<div class="grid" id="assessmentStats">
+ <div class="stat"><small>שאלות שנענו</small><strong id="aTotal">0</strong><span>בכל המבחנים</span></div>
+ <div class="stat"><small>דיוק כולל</small><strong id="aAccuracy">—</strong><span>לפי תשובות שמורות</span></div>
+ <div class="stat"><small>הערכת ציון אחרונה</small><strong id="aScore">—</strong><span>מדד פנימי, לא ציון רשמי</span></div>
+ <div class="stat"><small>יעד</small><strong>134</strong><span>ציון מטרה</span></div>
+</div>
+<div class="panel">
+ <h3>התחלת מבחן</h3>
+ <div class="row">
+  <button class="primary" id="startDiagnostic">מבחן אבחון – 40 שאלות</button>
+  <button class="dark" id="startFullMock">סימולציה מלאה – עד 60 שאלות</button>
+  <button class="soft" id="startAdaptive">תרגול אדפטיבי לפי חולשות</button>
+ </div>
+ <p class="tiny">מבחן האבחון כולל אוצר מילים, השלמת משפטים, דקדוק והבנת הנקרא. הסימולציה המלאה מוגבלת בזמן.</p>
+</div>
+<div class="panel hidden" id="examPanel">
+ <div class="section-head"><div><h3 id="examTitle">מבחן</h3><div class="tiny" id="examMeta"></div></div><span class="user-pill" id="examTimer">00:00</span></div>
+ <div class="progress"><i id="examProgress"></i></div>
+ <div id="examPassage" class="exam-passage hidden"></div>
+ <p class="tiny" id="examTopic"></p>
+ <h2 id="examPrompt"></h2>
+ <div id="examOptions" class="exam-options"></div>
+ <p id="examFeedback" class="tiny"></p>
+ <div class="row" style="margin-top:16px"><button id="examNext" class="primary" disabled>השאלה הבאה</button><button id="examFinish" class="ghost">סיים מבחן</button></div>
+</div>
+<div class="panel hidden" id="examResult">
+ <h3>תוצאות המבחן</h3><div class="grid">
+  <div class="stat"><small>תשובות נכונות</small><strong id="resultCorrect">0</strong></div>
+  <div class="stat"><small>אחוז הצלחה</small><strong id="resultPercent">0%</strong></div>
+  <div class="stat"><small>הערכת ציון</small><strong id="resultScore">—</strong></div>
+  <div class="stat"><small>פער מהיעד 134</small><strong id="resultGap">—</strong></div>
+ </div><div id="resultTopics"></div>
+ <button class="primary" style="margin-top:14px" onclick="go('assessment')">חזרה למסך המבחנים</button>
+</div>
+<div class="panel"><div class="section-head"><h3>מפת חולשות לפי נושא</h3><button class="ghost" id="refreshAnalytics">רענן</button></div><div id="topicAnalytics"><p class="muted">עדיין אין נתוני מבחנים.</p></div></div>
+<div class="panel" id="adminQuestionPanel">
+ <h3>ניהול מאגר שאלות – מנהל מערכת</h3>
+ <p class="muted">שאלות AI נשמרות כטיוטות בלבד. יש לבדוק את הניסוח, הקטע, ארבע האפשרויות והתשובה לפני אישורן.</p>
+ <div class="row"><select id="draftType" class="field"><option value="vocabulary">אוצר מילים</option><option value="sentence_completion">השלמת משפטים</option><option value="grammar">דקדוק</option><option value="reading">הבנת הנקרא</option></select><button class="primary" id="generateDrafts">צור 5 טיוטות באמצעות AI</button></div>
+ <p id="draftStatus" class="tiny"></p><div id="draftList"></div>
+</div>
+</section>
 </div></main></div>
 <script>
 const SUPABASE_URL="https://wyosunogdkbaychelsnh.supabase.co",SUPABASE_KEY="sb_publishable_Z_ua46ZOXmXht-tBGu_D-g_kbtP2Z9n";
@@ -108,7 +164,7 @@ function findWord(token){
  for(const candidate of v){const found=words.find(w=>key(w)===candidate);if(found)return found;}
  return null;
 }const $=id=>document.getElementById(id),say=(id,t)=>$(id).textContent=t;
-function go(p){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({home:'סקירה כללית',review:'חזרה חכמה',reading:'מעבדת קריאה',coach:'מאמן AI אישי',dictation:'הכתבה'})[p];if(p==='review')startReview()}
+function go(p){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({home:'סקירה כללית',review:'חזרה חכמה',reading:'מעבדת קריאה',coach:'מאמן AI אישי',dictation:'הכתבה',assessment:'אבחון וסימולציות'})[p];if(p==='review')startReview()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 async function init(){}
 $('chooseAdmin').onclick=()=>selectProfile('admin');
@@ -170,5 +226,156 @@ function newDictation(){const seen=new Set(dictationSeen());let pool=words.filte
 $('newDictation').onclick=newDictation;$('playWord').onclick=()=>{if(!dictation)return;const u=new SpeechSynthesisUtterance(dictation.word);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)};
 $('checkDictation').onclick=()=>{if(!dictation)return;const ok=$('dictationAnswer').value.trim().toLowerCase()===dictation.word.toLowerCase();say('dictationFeedback',ok?'נכון מאוד! ✓':'לא מדויק. התשובה: '+dictation.word);say('dictationWord',dictation.word)};
 $('wordSearch').addEventListener('input',renderWordSearch);
+
+let activeExam=null, examTimerHandle=null, examQuestionStarted=0, examStartedAt=0;
+const topicNames={vocabulary:'אוצר מילים',sentence_completion:'השלמת משפטים',grammar:'דקדוק',reading:'הבנת הנקרא'};
+function sampleRows(rows,n){return shuffled(rows).slice(0,Math.min(n,rows.length))}
+async function approvedQuestionBank(){
+ const client=await getSupabase();
+ const {data,error}=await client.from('demo_questions').select('*').eq('status','approved');
+ if(error)throw error;
+ return data||[];
+}
+function buildExamSet(bank,type){
+ const target=type==='diagnostic'?{vocabulary:16,sentence_completion:8,grammar:8,reading:8}:{vocabulary:28,sentence_completion:12,grammar:10,reading:10};
+ let chosen=[];
+ for(const [k,n] of Object.entries(target))chosen.push(...sampleRows(bank.filter(q=>q.question_type===k),n));
+ const ids=new Set(chosen.map(q=>q.id));
+ if(chosen.length<(type==='diagnostic'?40:60)){
+  chosen.push(...sampleRows(bank.filter(q=>!ids.has(q.id)),(type==='diagnostic'?40:60)-chosen.length));
+ }
+ return shuffled(chosen);
+}
+async function startAssessment(kind){
+ try{
+  const bank=await approvedQuestionBank();
+  if(bank.length<10)throw new Error('מאגר השאלות המאושרות קטן מדי. יש להוסיף שאלות לפני תחילת מבחן.');
+  let items;
+  if(kind==='adaptive'){
+   const client=await getSupabase();
+   const {data:due,error}=await client.from('demo_question_progress').select('question_id,incorrect_count,due_at').eq('username',user.username).lte('due_at',new Date().toISOString()).order('incorrect_count',{ascending:false}).limit(30);
+   if(error)throw error;
+   const map=new Map(bank.map(q=>[q.id,q]));
+   items=(due||[]).map(x=>map.get(x.question_id)).filter(Boolean);
+   if(items.length<20){
+    const {data:recent,error:re}=await client.from('demo_question_attempts').select('question_id,is_correct,question_type').eq('username',user.username).order('answered_at',{ascending:false}).limit(100);
+    if(re)throw re;
+    const weakness={};(recent||[]).forEach(x=>{const z=weakness[x.question_type]||(weakness[x.question_type]={bad:0,total:0});z.total++;if(!x.is_correct)z.bad++});
+    const weakType=Object.entries(weakness).sort((a,b)=>(b[1].bad/Math.max(1,b[1].total))-(a[1].bad/Math.max(1,a[1].total)))[0]?.[0];
+    const extra=sampleRows(bank.filter(q=>q.question_type===weakType&&!items.some(x=>x.id===q.id)),20-items.length);
+    items.push(...extra);
+   }
+   items=sampleRows(items,Math.min(30,items.length));
+  }else items=buildExamSet(bank,kind);
+  if(items.length<10)throw new Error('לא נמצאו מספיק שאלות מתאימות. יש להוסיף שאלות למאגר.');
+  const client=await getSupabase(),limit=kind==='full_mock'?60*60:kind==='diagnostic'?40*60:0;
+  const {data:session,error}=await client.from('demo_exam_sessions').insert({username:user.username,exam_type:kind==='adaptive'?'practice':kind,status:'in_progress',time_limit_seconds:limit,total_questions:items.length}).select().single();
+  if(error)throw error;
+  activeExam={id:session.id,kind,items,answers:[],index:0,limit,correct:0,answered:0};
+  $('examPanel').classList.remove('hidden');$('examResult').classList.add('hidden');
+  $('examTitle').textContent=kind==='diagnostic'?'מבחן אבחון':kind==='full_mock'?'סימולציית אמירנט מלאה':'תרגול אדפטיבי';
+  $('examMeta').textContent=items.length+' שאלות · '+(limit?Math.round(limit/60)+' דקות':'ללא הגבלת זמן');
+  $('examTimer').textContent=limit?'60:00':'ללא הגבלה';
+  examStartedAt=Date.now();renderExamQuestion();if(examTimerHandle)clearInterval(examTimerHandle);
+  if(limit)examTimerHandle=setInterval(updateExamTimer,1000);
+  $('examPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){alert('לא ניתן להתחיל מבחן: '+e.message)}
+}
+function updateExamTimer(){
+ if(!activeExam)return;const left=Math.max(0,activeExam.limit-Math.floor((Date.now()-examStartedAt)/1000));
+ $('examTimer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ if(left<=0){clearInterval(examTimerHandle);finishAssessment(true)}
+}
+function renderExamQuestion(){
+ if(!activeExam)return;const q=activeExam.items[activeExam.index];if(!q)return finishAssessment(false);
+ $('examProgress').style.width=(activeExam.index/activeExam.items.length*100)+'%';
+ $('examTopic').textContent='שאלה '+(activeExam.index+1)+' מתוך '+activeExam.items.length+' · '+topicNames[q.question_type];
+ $('examPrompt').textContent=q.prompt;$('examFeedback').textContent='';
+ const passage=$('examPassage');if(q.passage_text){passage.textContent=q.passage_text;passage.classList.remove('hidden')}else{passage.textContent='';passage.classList.add('hidden')}
+ const box=$('examOptions');box.replaceChildren();$('examNext').disabled=true;
+ ['A','B','C','D'].forEach(key=>{const b=document.createElement('button');b.className='exam-option';b.textContent=key+'. '+q.options[key];b.onclick=()=>selectExamAnswer(key);box.appendChild(b)});
+ examQuestionStarted=Date.now();
+}
+async function selectExamAnswer(key){
+ if(!activeExam||activeExam.answers.some(a=>a.question_id===activeExam.items[activeExam.index].id))return;
+ const q=activeExam.items[activeExam.index],correct=key===q.correct_option,elapsed=Date.now()-examQuestionStarted,client=await getSupabase();
+ const attempt={session_id:activeExam.id,username:user.username,question_id:q.id,question_type:q.question_type,selected_option:key,is_correct:correct,response_time_ms:elapsed};
+ const {error}=await client.from('demo_question_attempts').insert(attempt);
+ if(error){say('examFeedback','שגיאה בשמירת התשובה: '+error.message);return}
+ const old=(await client.from('demo_question_progress').select('*').eq('username',user.username).eq('question_id',q.id).maybeSingle()).data;
+ const reps=correct?(old?.repetitions||0)+1:0,interval=correct?(reps===1?1:reps===2?6:Math.min(90,Math.round((old?.interval_days||6)*1.8))):1;
+ const due=new Date(Date.now()+interval*86400000).toISOString();
+ const progressRow={username:user.username,question_id:q.id,repetitions:reps,interval_days:interval,ease_factor:old?.ease_factor||2.5,due_at:due,correct_count:(old?.correct_count||0)+(correct?1:0),incorrect_count:(old?.incorrect_count||0)+(correct?0:1),last_reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ const {error:pe}=await client.from('demo_question_progress').upsert(progressRow,{onConflict:'username,question_id'});
+ if(pe){say('examFeedback','התשובה נשמרה, אך עדכון החזרה נכשל: '+pe.message);return}
+ activeExam.answers.push({...attempt,explanation:q.explanation});activeExam.answered++;if(correct)activeExam.correct++;
+ document.querySelectorAll('.exam-option').forEach((b,i)=>{const k='ABCD'[i];b.disabled=true;if(k===q.correct_option)b.classList.add('selected')});
+ say('examFeedback',(correct?'נכון. ':'לא נכון. התשובה הנכונה: '+q.correct_option+'. ')+q.explanation);
+ $('examNext').disabled=false;$('examNext').textContent=activeExam.index===activeExam.items.length-1?'הצג תוצאות':'השאלה הבאה';
+}
+$('examNext').onclick=()=>{if(!activeExam)return;if(activeExam.index>=activeExam.items.length-1)finishAssessment(false);else{activeExam.index++;renderExamQuestion()}};
+$('examFinish').onclick=()=>{if(activeExam&&confirm('לסיים את המבחן עכשיו? שאלות שלא נענו לא ייחשבו.'))finishAssessment(false)};
+async function finishAssessment(timedOut){
+ if(!activeExam)return;if(examTimerHandle)clearInterval(examTimerHandle);
+ const a=activeExam,percent=Math.round(a.correct/Math.max(1,a.answered)*100),score=Math.max(50,Math.min(150,Math.round(50+percent)));
+ const breakdown={};a.answers.forEach(x=>{const z=breakdown[x.question_type]||(breakdown[x.question_type]={correct:0,total:0});z.total++;if(x.is_correct)z.correct++});
+ const client=await getSupabase();
+ const {error}=await client.from('demo_exam_sessions').update({status:'completed',completed_at:new Date().toISOString(),answered_count:a.answered,correct_count:a.correct,estimated_score:score,score_method:'internal_linear_estimate_50_plus_accuracy',topic_breakdown:breakdown}).eq('id',a.id);
+ if(error){alert('המבחן הסתיים אך שמירת הסיכום נכשלה: '+error.message);return}
+ activeExam=null;$('examPanel').classList.add('hidden');$('examResult').classList.remove('hidden');
+ say('resultCorrect',a.correct+' / '+a.answered);say('resultPercent',percent+'%');say('resultScore',score);say('resultGap',(score-134>=0?'+':'')+(score-134));
+ const rows=Object.entries(breakdown).map(([k,v])=>'<div class="topic-row"><span>'+topicNames[k]+'</span><div class="topic-track"><i style="width:'+Math.round(v.correct/v.total*100)+'%"></i></div><b>'+Math.round(v.correct/v.total*100)+'%</b></div>').join('');
+ $('resultTopics').innerHTML='<h4>ביצועים לפי נושא</h4>'+rows+(timedOut?'<p class="tiny">הזמן הסתיים והמבחן נסגר אוטומטית.</p>':'');
+ await loadAssessmentAnalytics();
+ $('examResult').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function loadAssessmentAnalytics(){
+ if(!user)return;const client=await getSupabase();
+ const {data,error}=await client.from('demo_question_attempts').select('question_type,is_correct,answered_at').eq('username',user.username).order('answered_at',{ascending:false}).limit(500);
+ if(error){$('topicAnalytics').textContent='לא ניתן לטעון נתונים: '+error.message;return}
+ const rows=data||[],by={};rows.forEach(x=>{const z=by[x.question_type]||(by[x.question_type]={n:0,c:0});z.n++;if(x.is_correct)z.c++});
+ $('topicAnalytics').innerHTML=Object.entries(topicNames).map(([k,label])=>{const z=by[k]||{n:0,c:0},p=z.n?Math.round(z.c/z.n*100):0;return '<div class="topic-row"><span>'+label+'</span><div class="topic-track"><i style="width:'+p+'%"></i></div><b>'+(z.n?p+'%':'—')+'</b></div><div class="tiny">'+z.n+' תשובות · '+z.c+' נכונות</div>'}).join('');
+ say('aTotal',rows.length);say('aAccuracy',rows.length?Math.round(rows.filter(x=>x.is_correct).length/rows.length*100)+'%':'—');
+ const {data:sessions}=await client.from('demo_exam_sessions').select('estimated_score,completed_at').eq('username',user.username).eq('status','completed').order('completed_at',{ascending:false}).limit(1);
+ say('aScore',sessions?.[0]?.estimated_score??'—');
+}
+async function loadDrafts(){
+ const box=$('draftList');if(user.username!=='admin'){$('adminQuestionPanel').classList.add('hidden');return}
+ $('adminQuestionPanel').classList.remove('hidden');const client=await getSupabase();
+ const {data,error}=await client.from('demo_questions').select('*').eq('status','draft').order('created_at',{ascending:false}).limit(20);
+ if(error){box.textContent='שגיאה בטעינת טיוטות: '+error.message;return}
+ box.replaceChildren();if(!data?.length){box.textContent='אין טיוטות שממתינות לבדיקה.';return}
+ data.forEach(q=>{const card=document.createElement('div');card.className='draft-card';
+ const title=document.createElement('b');title.textContent='['+topicNames[q.question_type]+'] '+q.prompt;card.appendChild(title);
+ if(q.passage_text){const p=document.createElement('p');p.textContent=q.passage_text;card.appendChild(p)}
+ ['A','B','C','D'].forEach(k=>{const p=document.createElement('p');p.textContent=k+'. '+q.options[k];card.appendChild(p)});
+ const explanation=document.createElement('p');explanation.textContent='תשובה מוצעת: '+q.correct_option+' · '+q.explanation;card.appendChild(explanation);
+ const actions=document.createElement('div');actions.className='draft-actions';
+ const approve=document.createElement('button');approve.className='primary';approve.textContent='אשר והוסף למאגר';approve.onclick=()=>reviewDraft(q.id,'approved');
+ const reject=document.createElement('button');reject.className='ghost';reject.textContent='דחה';reject.onclick=()=>reviewDraft(q.id,'rejected');
+ actions.append(approve,reject);card.appendChild(actions);box.appendChild(card);
+ });
+}
+async function reviewDraft(id,status){
+ const client=await getSupabase();const {error}=await client.from('demo_questions').update({status,approved_at:status==='approved'?new Date().toISOString():null}).eq('id',id);
+ if(error){alert('עדכון טיוטה נכשל: '+error.message);return}loadDrafts();
+}
+$('generateDrafts').onclick=async()=>{
+ if(user.username!=='admin')return;
+ const b=$('generateDrafts');b.disabled=true;say('draftStatus','Gemini יוצר טיוטות ובודק מבנה ואפשרויות…');
+ try{
+  const r=await fetch('/api/generate-questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,question_type:$('draftType').value,count:5})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'שגיאה ביצירת טיוטות');
+  const client=await getSupabase();const {error}=await client.from('demo_questions').insert(d.questions);if(error)throw error;
+  say('draftStatus','נשמרו '+d.questions.length+' טיוטות לבדיקה. הן לא יוצגו לתלמידים לפני אישור.');await loadDrafts();
+ }catch(e){say('draftStatus','לא ניתן ליצור טיוטות: '+e.message)}finally{b.disabled=false}
+};
+$('startDiagnostic').onclick=()=>startAssessment('diagnostic');
+$('startFullMock').onclick=()=>startAssessment('full_mock');
+$('startAdaptive').onclick=()=>startAssessment('adaptive');
+$('refreshAnalytics').onclick=loadAssessmentAnalytics;
+const oldGo=go;
+go=function(p){oldGo(p);if(p==='assessment'){loadAssessmentAnalytics();loadDrafts()}};
+
 init();
 </script></body></html>

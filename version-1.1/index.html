@@ -116,7 +116,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <label style="min-width:130px"><span class="tiny">זמן לימוד ביום (דקות)</span><input id="dailyMinutes" class="field" type="number" min="5" max="240" value="30"></label>
   <label style="min-width:150px"><span class="tiny">תאריך יעד</span><input id="targetDate" class="field" type="date"></label>
  </div>
- <div class="row" style="margin-top:12px"><button id="buildLearningPlan" class="primary">בנה / עדכן תוכנית עם AI</button><span class="tiny" id="planProgressText"></span></div>
+ <div class="row" style="margin-top:12px"><button id="startInitialDiagnostic" class="soft">בצע אבחון ראשוני – 40 שאלות</button><button id="buildLearningPlan" class="primary">בנה / עדכן תוכנית עם AI</button><span class="tiny" id="planProgressText"></span></div>
  <div id="learningPlanContent" class="hidden" style="margin-top:16px">
   <p id="planSummary"></p><h4>סדר העדיפויות שלך</h4><ol id="learningPlanPriorities"></ol>
   <h4>משימות יומיות</h4><div class="progress"><i id="planDailyBar"></i></div><p class="tiny" id="planDailyProgress"></p><div id="learningPlanTasks"></div>
@@ -421,21 +421,22 @@ $('startFullMock').onclick=()=>startAssessment('full_mock');
 $('startAdaptive').onclick=()=>startAssessment('adaptive');
 $('refreshAnalytics').onclick=loadAssessmentAnalytics;
 
-function todayPlanKey(){return 'em_plan_done_'+user.id+'_'+new Date().toISOString().slice(0,10)}
-function getPlanDone(){try{return JSON.parse(localStorage.getItem(todayPlanKey())||'[]')}catch{return []}}
+let planCheckins={};function todayPlanDate(){return new Date().toISOString().slice(0,10)}function todayPlanKey(){return 'em_plan_done_'+user.id+'_'+todayPlanDate()}
+function getPlanDone(){try{return planCheckins[todayPlanDate()]||JSON.parse(localStorage.getItem(todayPlanKey())||'[]')}catch{return []}}
 function renderLearningPlan(plan){
  if(!plan)return;$('learningPlanContent').classList.remove('hidden');say('planStatus','תוכנית פעילה');say('planSummary',plan.summary||'תוכנית הלימוד האישית שלך');
  const priorities=$('learningPlanPriorities');priorities.replaceChildren();(plan.priorities||[]).slice(0,4).forEach(x=>{const li=document.createElement('li');li.textContent=x;priorities.appendChild(li)});
- const tasks=$('learningPlanTasks');tasks.replaceChildren();const done=getPlanDone();(plan.daily_tasks||[]).forEach((task,i)=>{const label=document.createElement('label');label.className='learning-task'+(done.includes(i)?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=done.includes(i);const copy=document.createElement('div');copy.className='task-copy';const title=document.createElement('div');title.className='task-title';title.textContent=task.title+' · '+task.minutes+' דקות';const reason=document.createElement('div');reason.className='tiny';reason.textContent=task.reason||'';copy.append(title,reason);label.append(check,copy);check.onchange=()=>{const current=getPlanDone();const next=check.checked?[...new Set([...current,i])]:current.filter(x=>x!==i);localStorage.setItem(todayPlanKey(),JSON.stringify(next));label.classList.toggle('done',check.checked);updatePlanProgress(plan)};tasks.appendChild(label)});
+ const tasks=$('learningPlanTasks');tasks.replaceChildren();const done=getPlanDone();(plan.daily_tasks||[]).forEach((task,i)=>{const label=document.createElement('label');label.className='learning-task'+(done.includes(i)?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=done.includes(i);const copy=document.createElement('div');copy.className='task-copy';const title=document.createElement('div');title.className='task-title';title.textContent=task.title+' · '+task.minutes+' דקות';const reason=document.createElement('div');reason.className='tiny';reason.textContent=task.reason||'';copy.append(title,reason);label.append(check,copy);check.onchange=()=>{const current=getPlanDone();const next=check.checked?[...new Set([...current,i])]:current.filter(x=>x!==i);localStorage.setItem(todayPlanKey(),JSON.stringify(next));planCheckins[todayPlanDate()]=next;clientSavePlanCheckins();label.classList.toggle('done',check.checked);updatePlanProgress(plan)};tasks.appendChild(label)});
  const metrics=$('planSuccessMetrics');metrics.replaceChildren();(plan.success_metrics||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;metrics.appendChild(li)});
  say('planWeeklyGoal','יעד שבועי: '+(plan.weekly_goal||'למידה עקבית'));updatePlanProgress(plan);
 }
 function updatePlanProgress(plan){const total=plan.daily_tasks?.length||0,done=Math.min(total,getPlanDone().length),pct=total?Math.round(done/total*100):0;$('planDailyBar').style.width=pct+'%';say('planDailyProgress',done+' מתוך '+total+' משימות הושלמו היום ('+pct+'%)')}
+let planClient=null;async function clientSavePlanCheckins(){try{if(!planClient)planClient=await getSupabase();await planClient.from('user_learning_plans').update({daily_checkins:planCheckins,updated_at:new Date().toISOString()}).eq('user_id',user.id)}catch(e){console.warn('Could not sync daily check-ins',e.message)}}
 async function loadLearningPlan(){
- const client=await getSupabase();const {data,error}=await client.from('user_learning_plans').select('*').eq('user_id',user.id).maybeSingle();
+ const client=await getSupabase();planClient=client;const {data,error}=await client.from('user_learning_plans').select('*').eq('user_id',user.id).maybeSingle();
  if(error){say('planStatus','לא ניתן לטעון תוכנית');say('planProgressText',error.message);return}
  const date=new Date();date.setDate(date.getDate()+90);$('targetDate').value=data?.target_date||date.toISOString().slice(0,10);$('targetScore').value=data?.target_score||134;$('dailyMinutes').value=data?.daily_minutes||30;
- if(data?.plan&&Object.keys(data.plan).length)renderLearningPlan(data.plan);
+ if(data?.daily_checkins&&typeof data.daily_checkins==='object')planCheckins=data.daily_checkins;if(data?.plan&&Object.keys(data.plan).length)renderLearningPlan(data.plan);
 }
 async function buildLearningPlan(diagnosticOverride){
  const btn=$('buildLearningPlan');btn.disabled=true;btn.textContent='בונה תוכנית…';say('planProgressText','מנתח את ההתקדמות ובונה סדר עדיפויות…');
@@ -447,7 +448,7 @@ async function buildLearningPlan(diagnosticOverride){
   const data=await r.json();if(!r.ok)throw new Error(data.error||'שגיאה ביצירת התוכנית');renderLearningPlan(data.plan);say('planProgressText','התוכנית נשמרה בחשבון שלך. אפשר לעדכן אותה בכל שלב.');say('planStatus','עודכן עכשיו');
  }catch(e){say('planProgressText','לא ניתן לבנות תוכנית: '+e.message)}finally{btn.disabled=false;btn.textContent='בנה / עדכן תוכנית עם AI'}
 }
-$('buildLearningPlan').onclick=()=>buildLearningPlan();
+$('buildLearningPlan').onclick=()=>buildLearningPlan();$('startInitialDiagnostic').onclick=()=>{go('assessment');startAssessment('diagnostic')};
 
 const oldGo=go;
 go=function(p){oldGo(p);if(p==='assessment'){loadAssessmentAnalytics();loadDrafts()}};

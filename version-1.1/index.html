@@ -74,7 +74,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .topic-track{height:10px;border-radius:20px;background:#edf0f4;overflow:hidden}.topic-track i{display:block;height:100%;background:#0b8b81}
 .draft-card{border:1px solid #e5e8ee;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
 .draft-card p{line-height:1.6}.draft-actions{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:700px){.exam-options{grid-template-columns:1fr}.topic-row{grid-template-columns:95px 1fr 45px;gap:6px}.exam-passage{font-size:14px;padding:12px}}
+@media(max-width:700px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}.exam-options{grid-template-columns:1fr}.topic-row{grid-template-columns:95px 1fr 45px;gap:6px}.exam-passage{font-size:14px;padding:12px}}
 </style></head><body>
 <div id="login" class="login"><div class="login-card"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>Amirnet adaptive learning</small></div></div><h1>ברוכים הבאים.</h1><p class="muted">בחר פרופיל כדי להמשיך ללמידה.</p><div class="row" style="margin-top:18px"><button id="chooseAdmin" class="primary" style="width:100%">מנהל מערכת</button><button id="chooseUser" class="dark" style="width:100%">משתמש</button></div><p class="tiny" style="margin-top:14px">מצב אישי ללא סיסמה או אימות.</p><p id="loginError" role="alert" style="color:#b42318;font-size:13px;line-height:1.5"></p></div></div>
 <div id="app" class="shell hidden"><aside class="side"><div class="brand"><div class="logo">E</div><div><strong>English Master</strong><small>AMIRNET • PERSONAL COACH</small></div></div><div class="nav"><button class="active" data-page="home">⌂ סקירה כללית</button><button data-page="review">◉ חזרה חכמה</button><button data-page="reading">▤ מעבדת קריאה</button><button data-page="coach">✦ מאמן AI</button><button data-page="dictation">♫ הכתבה</button><button data-page="assessment">▣ מבחנים</button></div><div class="side-note"><b>היעד: אמירנט</b><br>למידה עקבית, חזרה במרווחים והבנת מילים בתוך הקשר. ההתקדמות נשמרת בחשבון שלך.</div></aside>
@@ -275,7 +275,7 @@ async function startAssessment(kind){
   $('examPanel').classList.remove('hidden');$('examResult').classList.add('hidden');
   $('examTitle').textContent=kind==='diagnostic'?'מבחן אבחון':kind==='full_mock'?'סימולציית אמירנט מלאה':'תרגול אדפטיבי';
   $('examMeta').textContent=items.length+' שאלות · '+(limit?Math.round(limit/60)+' דקות':'ללא הגבלת זמן');
-  $('examTimer').textContent=limit?'60:00':'ללא הגבלה';
+  $('examTimer').textContent=limit?String(Math.floor(limit/60)).padStart(2,'0')+':00':'ללא הגבלה';
   examStartedAt=Date.now();renderExamQuestion();if(examTimerHandle)clearInterval(examTimerHandle);
   if(limit)examTimerHandle=setInterval(updateExamTimer,1000);
   $('examPanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -317,7 +317,7 @@ $('examNext').onclick=()=>{if(!activeExam)return;if(activeExam.index>=activeExam
 $('examFinish').onclick=()=>{if(activeExam&&confirm('לסיים את המבחן עכשיו? שאלות שלא נענו לא ייחשבו.'))finishAssessment(false)};
 async function finishAssessment(timedOut){
  if(!activeExam)return;if(examTimerHandle)clearInterval(examTimerHandle);
- const a=activeExam,percent=Math.round(a.correct/Math.max(1,a.answered)*100),score=Math.max(50,Math.min(150,Math.round(50+percent)));
+ const a=activeExam,percent=Math.round(a.correct/Math.max(1,a.items.length)*100),score=Math.max(50,Math.min(150,Math.round(50+percent)));
  const breakdown={};a.answers.forEach(x=>{const z=breakdown[x.question_type]||(breakdown[x.question_type]={correct:0,total:0});z.total++;if(x.is_correct)z.correct++});
  const client=await getSupabase();
  const {error}=await client.from('demo_exam_sessions').update({status:'completed',completed_at:new Date().toISOString(),answered_count:a.answered,correct_count:a.correct,estimated_score:score,score_method:'internal_linear_estimate_50_plus_accuracy',topic_breakdown:breakdown}).eq('id',a.id);

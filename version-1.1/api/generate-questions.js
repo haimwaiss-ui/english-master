@@ -14,7 +14,15 @@ function validQuestion(q) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({error:'Method not allowed'});
-  if (req.body?.username !== 'admin') return res.status(403).json({error:'יצירת טיוטות זמינה בפרופיל מנהל מערכת בלבד.'});
+  const supabaseUrl=process.env.SUPABASE_URL,anonKey=process.env.SUPABASE_ANON_KEY;
+  const token=(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+  if(!supabaseUrl||!anonKey||!token)return res.status(401).json({error:'נדרשת התחברות לחשבון מנהל.'});
+  const authResponse=await fetch(supabaseUrl+'/auth/v1/user',{headers:{apikey:anonKey,Authorization:'Bearer '+token}});
+  if(!authResponse.ok)return res.status(401).json({error:'פג תוקף ההתחברות.'});
+  const authUser=await authResponse.json();
+  const profileResponse=await fetch(supabaseUrl+'/rest/v1/user_profiles?id=eq.'+encodeURIComponent(authUser.id)+'&select=role',{headers:{apikey:anonKey,Authorization:'Bearer '+token}});
+  const profiles=await profileResponse.json();
+  if(!profileResponse.ok||profiles?.[0]?.role!=='admin')return res.status(403).json({error:'יצירת טיוטות זמינה למנהל מערכת בלבד.'});
   const key = process.env.GeminiAPIKEY;
   if (!key) return res.status(503).json({error:'מפתח Gemini לא מוגדר בשרת.'});
   const type = req.body?.question_type;

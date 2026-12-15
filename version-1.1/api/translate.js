@@ -3,6 +3,11 @@ const KEY_NAME = 'GeminiAPIKEY';
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const supabaseUrl = process.env.SUPABASE_URL, anonKey = process.env.SUPABASE_ANON_KEY;
+  const token = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  if (!supabaseUrl || !anonKey || !token) return res.status(401).json({ error: 'נדרשת התחברות לחשבון.' });
+  const auth = await fetch(supabaseUrl + '/auth/v1/user', { headers: { apikey: anonKey, Authorization: 'Bearer ' + token } });
+  if (!auth.ok) return res.status(401).json({ error: 'פג תוקף ההתחברות. יש להתחבר מחדש.' });
   const key = process.env[KEY_NAME];
   if (!key) return res.status(503).json({ error: 'מפתח Gemini לא מוגדר בשרת.' });
   const word = String(req.body?.word || '').trim();

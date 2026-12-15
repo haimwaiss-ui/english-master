@@ -10,7 +10,11 @@ module.exports = async function handler(req,res) {
  const key=process.env.GeminiAPIKEY;
  if(!key) return res.status(503).json({error:'מפתח Gemini לא מוגדר בשרת (GeminiAPIKEY).'});
  const body=req.body||{};
- if(!['admin','user'].includes(body.username)) return res.status(400).json({error:'יש לבחור פרופיל תקין.'});
+ const supabaseUrl=process.env.SUPABASE_URL,anonKey=process.env.SUPABASE_ANON_KEY;
+ const token=(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+ if(!supabaseUrl||!anonKey||!token)return res.status(401).json({error:'נדרשת התחברות לחשבון.'});
+ const authResponse=await fetch(supabaseUrl+'/auth/v1/user',{headers:{apikey:anonKey,Authorization:'Bearer '+token}});
+ if(!authResponse.ok)return res.status(401).json({error:'פג תוקף ההתחברות. יש להתחבר מחדש.'});
  const messages=Array.isArray(body.messages)?body.messages.slice(-40):[];
  if(!messages.length||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>4000)) return res.status(400).json({error:'Invalid messages'});
  const recent=Array.isArray(body.recentQuestions)?body.recentQuestions.slice(-30).filter(x=>typeof x==='string').map(x=>x.slice(0,1200)):[];
